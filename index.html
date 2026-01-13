@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Study Guide: The Future of Manufacturing</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --text: #0f172a;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Header & Footer */
+        header, footer {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+        header a, footer a { color: #93c5fd; text-decoration: none; font-weight: bold; }
+        header a:hover { text-decoration: underline; }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Breadcrumb Navigation */
+        .breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            list-style: none;
+            padding: 1rem;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+        .breadcrumb li { display: flex; align-items: center; }
+        .breadcrumb li:not(:last-child)::after { content: "›"; margin-left: 0.5rem; color: #94a3b8; font-weight: bold; }
+        .breadcrumb button {
+            background: none;
+            border: none;
+            color: var(--secondary);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .breadcrumb button:hover { color: var(--primary); text-decoration: underline; }
+
+        /* Intro Box */
+        .intro-box {
+            background: var(--white);
+            padding: 1.5rem;
+            border-left: 6px solid var(--accent);
+            border-radius: 4px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        /* Sections */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Accordion (Short Answers) */
+        .accordion-item {
+            background: var(--white);
+            margin-bottom: 0.75rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .accordion-trigger {
+            width: 100%;
+            padding: 1.25rem;
+            background: none;
+            border: none;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .accordion-trigger:hover { background: #f1f5f9; }
+        .accordion-content {
+            display: none;
+            padding: 1.25rem;
+            border-top: 1px solid #e2e8f0;
+            background: #fafafa;
+        }
+
+        /* Flashcard Carousel */
+        .carousel {
+            position: relative;
+            height: 350px;
+            perspective: 1000px;
+            margin: 2rem 0;
+        }
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .card-side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+        .card-front { background: var(--primary); color: white; }
+        .card-back { background: var(--white); color: var(--text); transform: rotateY(180deg); border: 2px solid var(--primary); }
+        
+        .carousel-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .btn-nav {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-nav:hover { background: var(--secondary); }
+
+        /* MCQ */
+        .mcq-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        .option {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            text-align: left;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option:hover { border-color: var(--secondary); background: #eff6ff; }
+        .option.correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+        .option.incorrect { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+        .feedback { display: none; padding: 1rem; margin-top: 1rem; border-radius: 8px; background: #f8fafc; font-size: 0.9rem; }
+
+        /* Icons (SVG placeholders) */
+        .icon { width: 20px; height: 20px; vertical-align: middle; margin-right: 8px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>The Future of Manufacturing</h1>
+    <p>Designed by <a href="https://www.linkedin.com/notifications/?filter=all">Anmoal Thethi</a></p>
+</header>
+
+<div class="container">
+    <div class="intro-box">
+        <p>Welcome to the <strong>Manufacturing Learning Hub</strong>. This interactive resource covers the transition from traditional factory models to AI-powered, dispersed systems. Use the navigation below to explore short-answer questions, deeper essay prompts, a flashcard glossary, and self-assessment quizzes.</p>
+    </div>
+
+    <ul class="breadcrumb">
+        <li><button onclick="nav('home')">Home</button></li>
+        <li><button onclick="nav('short-quiz')">Quick Review</button></li>
+        <li><button onclick="nav('essays')">Deep Dive</button></li>
+        <li><button onclick="nav('glossary')">Glossary</button></li>
+        <li><button onclick="nav('mcq')">Skills Check</button></li>
+    </ul>
+
+    <section id="home" class="content-section active">
+        <h2>Industrial Evolution</h2>
+        <p>The manufacturing world is shifting. We are moving from the massive, "lights-out" dreams of the 1980s toward agile, AI-driven environments. Key concepts include:</p>
+        <ul>
+            <li><strong>Digital Twins:</strong> Simulating processes to save time and money.</li>
+            <li><strong>Cobots:</strong> Robots that collaborate with humans.</li>
+            <li><strong>Fractal Factories:</strong> Nimble, decentralized production networks.</li>
+        </ul>
+        <p>Click "Quick Review" or "Glossary" to begin your study session.</p>
+    </section>
+
+    <section id="short-quiz" class="content-section">
+        <h2>Short-Answer Review</h2>
+        <p>Test your knowledge on key historical and technical facts. Click each question to reveal the source-based answer.</p>
+        
+        <div class="accordion-item">
+            <button class="accordion-trigger" onclick="toggleAccordion(this)">
+                <span>1. Who was Roger Smith and what was his vision?</span>
+                <span>▼</span>
+            </button>
+            <div class="accordion-content">
+                Roger Smith was the chairman of General Motors in the 1980s. He envisioned a "lights-out" operation—a fully automated factory requiring minimal human intervention—to compete with Japanese rivals. However, the vision failed due to massive costs and technological limitations of that era.
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-trigger" onclick="toggleAccordion(this)">
+                <span>2. What drives current automation demand?</span>
+                <span>▼</span>
+            </button>
+            <div class="accordion-content">
+                Demand is driven by Western reshoring policies (subsidies and tariffs), aging populations leading to a shortage of skilled labor, and high inflation pushing companies to seek efficiency through technology.
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <button class="accordion-trigger" onclick="toggleAccordion(this)">
+                <span>3. What are Digital Twins and their benefits?</span>
+                <span>▼</span>
+            </button>
+            <div class="accordion-content">
+                Digital twins are computerized simulations of factory processes and designs. Their primary benefit is making development quicker and cheaper by allowing for virtual testing before physical implementation.
+            </div>
+        </div>
+    </section>
+
+    <section id="essays" class="content-section">
+        <h2>Analysis & Discussion</h2>
+        <div class="mcq-card">
+            <h3>Essay Prompts</h3>
+            <p>1. Analyze the evolution of the "factory of the future" from the 1980s to today's Al-driven reality.</p>
+            <p>2. Discuss the interplay between hardware and software in modern manufacturing.</p>
+            <p>3. Evaluate how inflation and aging populations accelerate robotics adoption.</p>
+        </div>
+    </section>
+
+    <section id="glossary" class="content-section">
+        <h2>Glossary Flashcards</h2>
+        <p>Interactive flashcards for core industry terms. Click the card to flip!</p>
+        
+        <div class="carousel">
+            <div class="flashcard" id="card" onclick="this.classList.toggle('flipped')">
+                <div class="card-side card-front">
+                    <h3 id="term-title">Term</h3>
+                    <p>(Click to Flip)</p>
+                </div>
+                <div class="card-side card-back">
+                    <p id="term-def">Definition</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="carousel-controls">
+            <button class="btn-nav" onclick="changeCard(-1)">← Previous</button>
+            <span id="card-indicator">1 / 9</span>
+            <button class="btn-nav" onclick="changeCard(1)">Next →</button>
+        </div>
+        <div id="dot-nav" style="text-align:center; margin-top:1rem;"></div>
+    </section>
+
+    <section id="mcq" class="content-section">
+        <h2>Al Skills & Concepts Check</h2>
+        <div class="mcq-card" id="q1">
+            <h4>1. What is the primary advantage of "soft power" in industrial robotics?</h4>
+            <button class="option" onclick="handleMcq(this, false, 'q1-fb')">A) It allows robots to use flexible limbs for safety.</button>
+            <button class="option" onclick="handleMcq(this, true, 'q1-fb')">B) It enables machines to be repurposed for new tasks via software tweaks.</button>
+            <button class="option" onclick="handleMcq(this, false, 'q1-fb')">C) It reduces the electricity a factory consumes.</button>
+            <div id="q1-fb" class="feedback">
+                <strong>Correct: B.</strong> "Soft power" refers to software flexibility that allows a robot to change roles without needing entirely new hardware.
+            </div>
+        </div>
+
+        <div class="mcq-card" id="q2">
+            <h4>2. Why did Roger Smith's 1985 "lights-out" factory fail?</h4>
+            <button class="option" onclick="handleMcq(this, false, 'q2-fb')">A) High maintenance costs.</button>
+            <button class="option" onclick="handleMcq(this, true, 'q2-fb')">B) Robots were "witless" and couldn't distinguish between car models.</button>
+            <button class="option" onclick="handleMcq(this, false, 'q2-fb')">C) Factory lacked electricity.</button>
+            <div id="q2-fb" class="feedback">
+                <strong>Correct: B.</strong> The source notes robots "couldn't tell car models apart," leading to poor results.
+            </div>
+        </div>
+    </section>
+</div>
+
+<footer>
+    <p>Designed by <a href="https://www.linkedin.com/notifications/?filter=all">Anmoal Thethi</a></p>
+    <p>© 2026 Interactive Learning Systems</p>
+</footer>
+
+<script>
+    // Navigation
+    function nav(id) {
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    // Accordion
+    function toggleAccordion(btn) {
+        const content = btn.nextElementSibling;
+        const isOpen = content.style.display === "block";
+        document.querySelectorAll('.accordion-content').forEach(c => c.style.display = "none");
+        content.style.display = isOpen ? "none" : "block";
+    }
+
+    // Glossary Data
+    const glossary = [
+        { t: "Al (Artificial Intelligence)", d: "Technology that enables machines to perform tasks requiring human intelligence, acting as the 'brain' of modern robots." },
+        { t: "Cobots", d: "Collaborative robots designed to work safely alongside human employees in a shared workspace." },
+        { t: "Digital Twins", d: "Computerized simulations of factory operations and product designs used to test processes before implementation." },
+        { t: "Fractal Factories", d: "A manufacturing model consisting of a network of smaller, flexible, and geographically dispersed plants." },
+        { t: "Generative Al", d: "Al that helps machines understand physical tasks, plan actions, and adapt to environments beyond pre-programmed code." },
+        { t: "Industrial Automation", d: "The use of control systems and IT to replace human labor in industrial processes." },
+        { t: "IFR", d: "International Federation of Robotics: An industry association providing data and forecasts on global robot installations." },
+        { t: "Lights-out Operation", d: "A fully automated factory that can run without any human presence on-site." },
+        { t: "Physical Al", d: "Al that allows robots to perceive, understand, and react to their physical surroundings." }
+    ];
+
+    let currentCard = 0;
+    const cardEl = document.getElementById('card');
+    const titleEl = document.getElementById('term-title');
+    const defEl = document.getElementById('term-def');
+    const indicatorEl = document.getElementById('card-indicator');
+
+    function updateCard() {
+        cardEl.classList.remove('flipped');
+        setTimeout(() => {
+            titleEl.innerText = glossary[currentCard].t;
+            defEl.innerText = glossary[currentCard].d;
+            indicatorEl.innerText = `${currentCard + 1} / ${glossary.length}`;
+            renderDots();
+        }, 100);
+    }
+
+    function changeCard(dir) {
+        currentCard = (currentCard + dir + glossary.length) % glossary.length;
+        updateCard();
+    }
+
+    function renderDots() {
+        const dots = document.getElementById('dot-nav');
+        dots.innerHTML = '';
+        glossary.forEach((_, i) => {
+            const dot = document.createElement('span');
+            dot.style.display = 'inline-block';
+            dot.style.width = '10px';
+            dot.style.height = '10px';
+            dot.style.margin = '0 5px';
+            dot.style.borderRadius = '50%';
+            dot.style.background = i === currentCard ? '#1e3a8a' : '#cbd5e1';
+            dot.style.cursor = 'pointer';
+            dot.onclick = () => { currentCard = i; updateCard(); };
+            dots.appendChild(dot);
+        });
+    }
+
+    // MCQ
+    function handleMcq(btn, isCorrect, feedbackId) {
+        const parent = btn.parentElement;
+        parent.querySelectorAll('.option').forEach(o => {
+            o.disabled = true;
+            o.classList.remove('correct', 'incorrect');
+        });
+        btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+        document.getElementById(feedbackId).style.display = 'block';
+    }
+
+    // Init
+    updateCard();
+</script>
+</body>
+</html>
